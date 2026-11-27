@@ -19,7 +19,7 @@ export default {
           );
         }
 
-        const { appType, promptRequest, brandColor, existingHtml } = await request.json();
+        const { appType, vibePreset, promptRequest, brandColor, existingHtml } = await request.json();
         if (!promptRequest || !String(promptRequest).trim()) {
           return new Response(
             JSON.stringify({ error: "Please describe the app or website you want to build." }),
@@ -27,25 +27,27 @@ export default {
           );
         }
 
-        const systemText = `You are a senior frontend web app builder. Generate clean, responsive, self-contained single-file HTML applications using Tailwind CSS via CDN (https://cdn.tailwindcss.com) and vanilla JavaScript.
+        const systemText = `You are a senior frontend web app builder creating lively, realistic, customer-ready single-file HTML applications using Tailwind CSS via CDN (https://cdn.tailwindcss.com) and vanilla JavaScript.
 Rules for htmlCode:
 - Must be a complete HTML document starting with <!DOCTYPE html>.
-- Include real interactive UI elements (buttons, tabs, filters, forms, calculators, booking/order flows, or localStorage state as fitting) so the app actually works in a browser preview.
-- Do NOT use placeholder images that break; use clean SVG icons, emojis, or CSS styling.
-- Keep layout mobile-friendly and well-spaced.
+- Make the UI feel alive and modern: smooth hover/tap transitions, clear badges/pills, realistic copy, interactive buttons/tabs/forms/calculators, and toast/status feedback when actions happen.
+- Do NOT use external broken image links; use crisp inline SVG icons, emojis, or styled visual cards.
+- Keep everything responsive and clean on mobile screens.
 Return ONLY valid JSON matching the requested schema.`;
 
         const userPrompt = existingHtml
           ? `Update this existing web app based on the customer's revision request.
 App Type: ${appType || "Web App"}
-Accent / Brand Style: ${brandColor || "Modern emerald & slate"}
+Style Preset: ${vibePreset || "Lively & Modern"}
+Color / Visual Vibe: ${brandColor || "Emerald, dark slate, crisp cards"}
 Revision Request: ${promptRequest}
 
 Existing HTML:
 ${existingHtml}`
           : `Build a new web app from scratch.
 App Type: ${appType || "Web App"}
-Accent / Brand Style: ${brandColor || "Modern emerald & slate"}
+Style Preset: ${vibePreset || "Lively & Modern"}
+Color / Visual Vibe: ${brandColor || "Emerald, dark slate, crisp cards"}
 Customer Request: ${promptRequest}`;
 
         const geminiRes = await fetch(
@@ -74,7 +76,7 @@ Customer Request: ${promptRequest}`;
                   },
                   required: ["appName", "summary", "htmlCode"]
                 },
-                temperature: 0.7
+                temperature: 0.75
               }
             })
           }
