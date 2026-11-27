@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppForge Studio — AI App &amp; Website Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4">
+  <div class="max-w-5xl mx-auto py-6 space-y-6">
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-emerald-400">AppForge Studio</h1>
+        <p class="text-sm text-slate-400">Describe an app or website, preview it live, refine it, and export clean HTML</p>
+      </div>
+      <button id="resetBtn" type="button"
+        class="self-start sm:self-auto text-xs px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200">
+        Start Fresh App
+      </button>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            App / Website Category
+          </label>
+          <select id="appType"
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white">
+            <option value="Mini Storefront & Order App">Mini Storefront &amp; Order App</option>
+            <option value="Appointment & Booking Web App">Appointment &amp; Booking Web App</option>
+            <option value="Business Landing Page">Business Landing Page</option>
+            <option value="Interactive Calculator / Tool">Interactive Calculator / Tool</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Color / Visual Vibe
+          </label>
+          <input id="brandColor" type="text" value="Emerald, dark slate, crisp cards"
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+        </div>
+
+        <div>
+          <label id="promptLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Describe the App or Website *
+          </label>
+          <textarea id="promptRequest" rows="4" required
+            placeholder="e.g. Create a mobile-friendly mini catalog for a sneaker and streetwear vendor with category filter tabs, size selector, and an instant order summary box."
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300">
+          <input id="refineMode" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-emerald-500" />
+          <span>Edit / refine the current preview instead of starting over</span>
+        </label>
+
+        <button id="buildBtn" type="submit" form="builderForm"
+          class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-3 rounded-xl transition">
+          Build App with AI
+        </button>
+
+        <form id="builderForm" class="hidden"></form>
+
+        <div id="errBox" class="hidden bg-red-950/70 border border-red-700 text-red-200 rounded-xl p-3.5 text-xs"></div>
+
+        <div id="metaBox" class="hidden bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1">
+          <p id="appTitle" class="font-bold text-sm text-emerald-400"></p>
+          <p id="appSummary" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+      </section>
+
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-2">
+            <button id="previewTab" type="button"
+              class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold">
+              Live Preview
+            </button>
+            <button id="codeTab" type="button"
+              class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">
+              HTML Code
+            </button>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="copyBtn" type="button" disabled
+              class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700">
+              Copy Code
+            </button>
+            <button id="downloadBtn" type="button" disabled
+              class="text-xs px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 text-white font-semibold">
+              Download .html
+            </button>
+          </div>
+        </div>
+
+        <iframe id="previewFrame" sandbox="allow-scripts"
+          class="w-full h-[460px] bg-white rounded-xl border border-slate-700"></iframe>
+
+        <textarea id="codeView" readonly
+          class="hidden w-full h-[460px] bg-slate-950 text-emerald-200 font-mono text-xs p-3.5 rounded-xl border border-slate-800"></textarea>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const appTypeEl = document.getElementById("appType");
+    const brandColorEl = document.getElementById("brandColor");
+    const promptRequestEl = document.getElementById("promptRequest");
+    const refineModeEl = document.getElementById("refineMode");
+    const promptLabelEl = document.getElementById("promptLabel");
+    const buildBtn = document.getElementById("buildBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const errBox = document.getElementById("errBox");
+    const metaBox = document.getElementById("metaBox");
+    const appTitleEl = document.getElementById("appTitle");
+    const appSummaryEl = document.getElementById("appSummary");
+    const previewTab = document.getElementById("previewTab");
+    const codeTab = document.getElementById("codeTab");
+    const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const previewFrame = document.getElementById("previewFrame");
+    const codeView = document.getElementById("codeView");
+
+    let currentHtml = "";
+    let currentAppName = "generated-app";
+
+    refineModeEl.addEventListener("change", () => {
+      promptLabelEl.textContent = refineModeEl.checked
+        ? "What Change Should We Make to This App? *"
+        : "Describe the App or Website *";
+    });
+
+    function showPreviewMode() {
+      previewFrame.classList.remove("hidden");
+      codeView.classList.add("hidden");
+      previewTab.className = "text-xs px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold";
+      codeTab.className = "text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700";
+    }
+
+    function showCodeMode() {
+      previewFrame.classList.add("hidden");
+      codeView.classList.remove("hidden");
+      codeTab.className = "text-xs px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold";
+      previewTab.className = "text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700";
+    }
+
+    previewTab.addEventListener("click", showPreviewMode);
+    codeTab.addEventListener("click", showCodeMode);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentHtml) return;
+      await navigator.clipboard.writeText(currentHtml);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy Code"; }, 1500);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentHtml) return;
+      const slug = currentAppName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "app";
+      const blob = new Blob([currentHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentHtml = "";
+      currentAppName = "generated-app";
+      refineModeEl.checked = false;
+      promptLabelEl.textContent = "Describe the App or Website *";
+      promptRequestEl.value = "";
+      codeView.value = "";
+      previewFrame.srcdoc = "";
+      metaBox.classList.add("hidden");
+      errBox.classList.add("hidden");
+      copyBtn.disabled = true;
+      downloadBtn.disabled = true;
+      showPreviewMode();
+    });
+
+    buildBtn.addEventListener("click", async () => {
+      const promptText = promptRequestEl.value.trim();
+      if (!promptText) {
+        errBox.textContent = "Please enter a description for your app or website.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      buildBtn.disabled = true;
+      buildBtn.textContent = refineModeEl.checked ? "Refining App..." : "Building App...";
+
+      try {
+        const res = await fetch("/api/build-app", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            appType: appTypeEl.value,
+            brandColor: brandColorEl.value.trim(),
+            promptRequest: promptText,
+            existingHtml: refineModeEl.checked && currentHtml ? currentHtml : ""
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to generate app.");
+
+        currentHtml = data.htmlCode;
+        currentAppName = data.appName || "generated-app";
+        appTitleEl.textContent = currentAppName;
+        appSummaryEl.textContent = data.summary || "";
+        metaBox.classList.remove("hidden");
+
+        previewFrame.srcdoc = currentHtml;
+        codeView.value = currentHtml;
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+
+        if (!refineModeEl.checked) {
+          promptRequestEl.value = "";
+        }
+        showPreviewMode();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        buildBtn.disabled = false;
+        buildBtn.textContent = "Build App with AI";
+      }
+    });
+  </script>
+</body>
+</html>
