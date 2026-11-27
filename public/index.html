@@ -11,16 +11,39 @@
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
       <div>
         <h1 class="text-2xl sm:text-3xl font-bold text-emerald-400">AppForge Studio</h1>
-        <p class="text-sm text-slate-400">Describe an app or website, preview it live, refine it, and export clean HTML</p>
+        <p class="text-sm text-slate-400">Build lively apps &amp; storefronts, preview them live, refine with AI &amp; export HTML</p>
       </div>
       <button id="resetBtn" type="button"
-        class="self-start sm:self-auto text-xs px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200">
+        class="self-start sm:self-auto text-xs px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
         Start Fresh App
       </button>
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Quick Sample Ideas (Tap to Fill)
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset-type="Mini Storefront & Order App" data-preset-vibe="Street Hype & Bold" data-preset-color="Dark slate, neon lime &amp; white cards"
+              data-preset-prompt="Build a lively Naira (₦) mini-storefront for a fashion &amp; beauty hub with All, Outfits, and Beauty filter tabs, stock badges, quantity steppers, toast feedback when adding items, customer delivery details, and a Send Order on WhatsApp button."
+              class="sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:border-emerald-400 border border-slate-700 text-slate-200 transition">
+              Naira Storefront
+            </button>
+            <button type="button" data-preset-type="Appointment & Booking Web App" data-preset-vibe="Clean Luxury" data-preset-color="Warm cream, gold accents &amp; charcoal text"
+              data-preset-prompt="Build a booking web app for a hair &amp; beauty studio with service cards, stylist/time-slot picker, live booking summary, and instant WhatsApp booking confirmation."
+              class="sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:border-emerald-400 border border-slate-700 text-slate-200 transition">
+              Beauty Studio Booking
+            </button>
+            <button type="button" data-preset-type="Interactive Calculator / Tool" data-preset-vibe="Playful Pop" data-preset-color="Vibrant indigo, coral &amp; crisp white"
+              data-preset-prompt="Build an interactive creator &amp; vendor profit/pricing calculator in Naira (₦) with item cost, delivery fee, target profit margin slider, and instant breakdown cards."
+              class="sample-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 hover:border-emerald-400 border border-slate-700 text-slate-200 transition">
+              Profit Calculator
+            </button>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
             App / Website Category
@@ -34,12 +57,27 @@
           </select>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            Color / Visual Vibe
-          </label>
-          <input id="brandColor" type="text" value="Emerald, dark slate, crisp cards"
-            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Style Preset
+            </label>
+            <select id="vibePreset"
+              class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white">
+              <option value="Lively & Modern">Lively &amp; Modern</option>
+              <option value="Street Hype & Bold">Street Hype &amp; Bold</option>
+              <option value="Clean Luxury">Clean Luxury</option>
+              <option value="Playful Pop">Playful Pop</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Color / Visual Vibe
+            </label>
+            <input id="brandColor" type="text" value="Emerald, dark slate, crisp cards"
+              class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+          </div>
         </div>
 
         <div>
@@ -47,7 +85,7 @@
             Describe the App or Website *
           </label>
           <textarea id="promptRequest" rows="4" required
-            placeholder="e.g. Create a mobile-friendly mini catalog for a sneaker and streetwear vendor with category filter tabs, size selector, and an instant order summary box."
+            placeholder="e.g. Create a lively mini catalog with category tabs, quantity controls, and WhatsApp order checkout."
             class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></textarea>
         </div>
 
@@ -57,7 +95,7 @@
         </label>
 
         <button id="buildBtn" type="submit" form="builderForm"
-          class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-3 rounded-xl transition">
+          class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold py-3 rounded-xl transition">
           Build App with AI
         </button>
 
@@ -97,16 +135,17 @@
         </div>
 
         <iframe id="previewFrame" sandbox="allow-scripts"
-          class="w-full h-[460px] bg-white rounded-xl border border-slate-700"></iframe>
+          class="w-full h-[480px] bg-white rounded-xl border border-slate-700"></iframe>
 
         <textarea id="codeView" readonly
-          class="hidden w-full h-[460px] bg-slate-950 text-emerald-200 font-mono text-xs p-3.5 rounded-xl border border-slate-800"></textarea>
+          class="hidden w-full h-[480px] bg-slate-950 text-emerald-200 font-mono text-xs p-3.5 rounded-xl border border-slate-800"></textarea>
       </section>
     </div>
   </div>
 
   <script>
     const appTypeEl = document.getElementById("appType");
+    const vibePresetEl = document.getElementById("vibePreset");
     const brandColorEl = document.getElementById("brandColor");
     const promptRequestEl = document.getElementById("promptRequest");
     const refineModeEl = document.getElementById("refineMode");
@@ -126,6 +165,17 @@
 
     let currentHtml = "";
     let currentAppName = "generated-app";
+
+    document.querySelectorAll(".sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        refineModeEl.checked = false;
+        promptLabelEl.textContent = "Describe the App or Website *";
+        appTypeEl.value = btn.dataset.presetType;
+        vibePresetEl.value = btn.dataset.presetVibe;
+        brandColorEl.value = btn.dataset.presetColor;
+        promptRequestEl.value = btn.dataset.presetPrompt;
+      });
+    });
 
     refineModeEl.addEventListener("change", () => {
       promptLabelEl.textContent = refineModeEl.checked
@@ -202,6 +252,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             appType: appTypeEl.value,
+            vibePreset: vibePresetEl.value,
             brandColor: brandColorEl.value.trim(),
             promptRequest: promptText,
             existingHtml: refineModeEl.checked && currentHtml ? currentHtml : ""
