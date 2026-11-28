@@ -1,0 +1,4 @@
+[build]
+  # Plain static site: public/index.html is served as-is, nothing to compile.
+  command = ""
+  publish = "public"
