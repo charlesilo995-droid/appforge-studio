@@ -635,3 +635,1008 @@ ${logic}
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppForge Studio — Lively AI App & Game Builder</title>
+  <style>
+    :root {
+      --bg: #060a13;
+      --panel: #0d1526;
+      --panel-2: #132038;
+      --border: #223454;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 24px 2px rgba(16, 185, 129, 0.22); }
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 21, 38, 0.9);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--emerald);
+      letter-spacing: -0.3px;
+    }
+
+    .sub {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 940px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card.building {
+      border-color: var(--emerald);
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 13px 0 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #070c17;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--emerald);
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover, .chip.active {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .opt-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #070c17;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn.selected {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 13px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .check-row input { width: auto; margin: 0; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    button.btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button.btn:active { transform: scale(0.98); }
+    button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-emerald { background: var(--emerald); color: #04130d; }
+    .btn-cyan { background: var(--cyan); color: #05131f; }
+    .btn-amber { background: var(--amber); color: #1b1102; }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .voice-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .voice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+
+    .voice-line {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      margin-top: 10px;
+      height: 7px;
+      border-radius: 999px;
+      background: #070c17;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transition: width 0.35s ease;
+    }
+
+    .stage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 12px;
+    }
+
+    iframe.stage {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #070c17;
+    }
+
+    .step-feed {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #070c17;
+      border: 1px solid var(--border);
+      max-height: 135px;
+      overflow-y: auto;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+
+    .step-line { padding: 3px 0; }
+    .step-line strong { color: var(--emerald); }
+
+    details { margin-top: 12px; }
+    summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    textarea.code {
+      margin-top: 8px;
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">AppForge Studio</div>
+      <div class="sub">Build lively apps, storefronts & playable games — AI reads what you create, previews live & exports HTML</div>
+    </div>
+    <div class="btn-row" style="margin:0;">
+      <button class="btn btn-ghost" id="voiceToggleBtn" type="button">AI Voice: ON</button>
+      <button class="btn btn-ghost" id="freshBtn" type="button">Start Fresh App</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Left Builder Panel -->
+    <section class="card" id="builderCard">
+      <label>Quick Sample Ideas [Tap to Fill]</label>
+      <div class="chips" id="sampleChips">
+        <button type="button" class="chip" data-sample="store">Naira Storefront</button>
+        <button type="button" class="chip" data-sample="booking">Beauty Studio Booking</button>
+        <button type="button" class="chip" data-sample="profit">Profit Calculator</button>
+        <button type="button" class="chip" data-sample="game">Lively Reflex Game</button>
+        <button type="button" class="chip" data-sample="creator">Creator & Fan Hub</button>
+      </div>
+
+      <label for="category">App / Website Category</label>
+      <select id="category">
+        <option value="store">Mini Storefront & Order App</option>
+        <option value="booking">Beauty & Service Booking App</option>
+        <option value="profit">Business Profit Calculator</option>
+        <option value="game">Lively Arcade & Reflex Game</option>
+        <option value="creator">Creator & Portfolio Showcase</option>
+      </select>
+
+      <label for="stylePreset">Style Preset</label>
+      <select id="stylePreset">
+        <option value="lively">Lively & Modern</option>
+        <option value="electric">Electric Emerald & Cyan</option>
+        <option value="sunset">Warm Gold & Night Slate</option>
+      </select>
+
+      <label for="vibe">Color / Visual Vibe</label>
+      <input id="vibe" type="text" value="Emerald, dark slate, crisp cards" />
+
+      <label>Currency & Motion Options</label>
+      <div class="option-grid" id="metaOptions">
+        <button type="button" class="opt-btn selected" data-group="currency" data-val="₦">Currency: ₦ Naira</button>
+        <button type="button" class="opt-btn" data-group="currency" data-val="$">Currency: $ Dollar</button>
+        <button type="button" class="opt-btn selected" data-group="motion" data-val="bouncy">Motion: Lively Pop</button>
+        <button type="button" class="opt-btn" data-group="motion" data-val="smooth">Motion: Smooth Glide</button>
+      </div>
+
+      <label>Extra Features to Include</label>
+      <div class="chips" id="featureChips">
+        <button type="button" class="chip active" data-feature="instant-summary">Instant Summary</button>
+        <button type="button" class="chip active" data-feature="share-note">Shareable Order/Score Note</button>
+        <button type="button" class="chip" data-feature="vip-badge">VIP Promo Tag</button>
+      </div>
+
+      <label for="prompt">Describe the App or Website</label>
+      <textarea id="prompt" placeholder="e.g. Create a lively mini catalog with category tabs, quantity controls, and instant order summary."></textarea>
+
+      <div class="check-row">
+        <input id="refineMode" type="checkbox" />
+        <label for="refineMode" style="margin:0; text-transform:none; font-weight:600; color:var(--text);">
+          Edit / refine the current preview instead of starting over
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-emerald" id="buildBtn" type="button">Build & Read Aloud</button>
+        <button class="btn btn-cyan" id="speakNowBtn" type="button">Read Current Idea</button>
+        <button class="btn btn-amber" id="stopVoiceBtn" type="button">Stop Voice</button>
+        <button class="btn btn-ghost" id="exportBtn" type="button">Export HTML</button>
+      </div>
+
+      <div class="voice-box">
+        <div class="voice-top">
+          <span id="narratorStatus">AI Narrator Ready</span>
+          <span id="buildPct">0%</span>
+        </div>
+        <div class="voice-line" id="narratorLine">
+          Tap "Build & Read Aloud" to watch and hear your app come together step by step.
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Live Preview & Game Stage -->
+    <section class="card" id="stageCard">
+      <div class="stage-head">
+        <div>
+          <strong>Live Interactive Preview</strong>
+          <span class="pill-tag" id="activeCategoryBadge" style="margin-left:8px;">Mini Storefront</span>
+        </div>
+        <button class="btn btn-ghost" id="replayBtn" type="button">Replay / Reset Preview</button>
+      </div>
+
+      <div class="error-banner" id="errorBanner"></div>
+      <iframe class="stage" id="previewFrame" sandbox="allow-scripts"></iframe>
+
+      <div class="step-feed" id="stepFeed">
+        <div class="step-line"><strong>[System]</strong> Studio loaded and ready.</div>
+      </div>
+
+      <details>
+        <summary>Inspect or Edit Generated HTML Code</summary>
+        <textarea class="code" id="codeEditor"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="applyCodeBtn" type="button">Apply Code Edit</button>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      voiceOn: true,
+      currency: "₦",
+      motion: "bouncy",
+      features: new Set(["instant-summary", "share-note"]),
+      building: false
+    };
+
+    const el = {
+      builderCard: document.getElementById("builderCard"),
+      stageCard: document.getElementById("stageCard"),
+      sampleChips: document.getElementById("sampleChips"),
+      category: document.getElementById("category"),
+      stylePreset: document.getElementById("stylePreset"),
+      vibe: document.getElementById("vibe"),
+      metaOptions: document.getElementById("metaOptions"),
+      featureChips: document.getElementById("featureChips"),
+      prompt: document.getElementById("prompt"),
+      refineMode: document.getElementById("refineMode"),
+      buildBtn: document.getElementById("buildBtn"),
+      speakNowBtn: document.getElementById("speakNowBtn"),
+      stopVoiceBtn: document.getElementById("stopVoiceBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      voiceToggleBtn: document.getElementById("voiceToggleBtn"),
+      freshBtn: document.getElementById("freshBtn"),
+      replayBtn: document.getElementById("replayBtn"),
+      narratorStatus: document.getElementById("narratorStatus"),
+      buildPct: document.getElementById("buildPct"),
+      narratorLine: document.getElementById("narratorLine"),
+      progressBar: document.getElementById("progressBar"),
+      activeCategoryBadge: document.getElementById("activeCategoryBadge"),
+      errorBanner: document.getElementById("errorBanner"),
+      previewFrame: document.getElementById("previewFrame"),
+      stepFeed: document.getElementById("stepFeed"),
+      codeEditor: document.getElementById("codeEditor"),
+      applyCodeBtn: document.getElementById("applyCodeBtn")
+    };
+
+    const SAMPLES = {
+      store: {
+        category: "store",
+        vibe: "Emerald, dark slate, crisp cards",
+        prompt: "Lively mini storefront with item quantity buttons, live total calculation, and quick order note."
+      },
+      booking: {
+        category: "booking",
+        vibe: "Warm gold, deep navy, inviting cards",
+        prompt: "Beauty & styling appointment app where clients pick a service, time slot, and confirm instantly."
+      },
+      profit: {
+        category: "profit",
+        vibe: "Cyan, emerald, sharp business cards",
+        prompt: "Business profit calculator showing unit cost, selling price, volume, and net profit clearly."
+      },
+      game: {
+        category: "game",
+        vibe: "Neon emerald & cyan arcade",
+        prompt: "Fast tap-and-dodge arcade game with moving targets, score counter, and smooth instant restart."
+      },
+      creator: {
+        category: "creator",
+        vibe: "Violet, cyan & dark slate spotlight",
+        prompt: "Lively creator hub showcasing featured releases, fan shoutouts, and direct booking/collab actions."
+      }
+    };
+
+    const CATEGORY_LABELS = {
+      store: "Mini Storefront",
+      booking: "Beauty & Service Booking",
+      profit: "Profit Calculator",
+      game: "Lively Arcade Game",
+      creator: "Creator Showcase"
+    };
+
+    const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function logStep(label, text) {
+      const div = document.createElement("div");
+      div.className = "step-line";
+      div.innerHTML = `<strong>[${esc(label)}]</strong> ${esc(text)}`;
+      el.stepFeed.appendChild(div);
+      el.stepFeed.scrollTop = el.stepFeed.scrollHeight;
+    }
+
+    function speak(text) {
+      el.narratorLine.textContent = text;
+      if (!state.voiceOn || !canSpeak) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.rate = 1.03;
+        utt.pitch = 1.02;
+        window.speechSynthesis.speak(utt);
+      } catch (_) {}
+    }
+
+    function setProgress(pct, statusLabel) {
+      el.progressBar.style.width = `${pct}%`;
+      el.buildPct.textContent = `${pct}%`;
+      if (statusLabel) el.narratorStatus.textContent = statusLabel;
+    }
+
+    function showError(msg) {
+      el.errorBanner.style.display = "block";
+      el.errorBanner.textContent = "Preview Alert: " + msg;
+    }
+
+    function clearError() {
+      el.errorBanner.style.display = "none";
+      el.errorBanner.textContent = "";
+    }
+
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "CHILD_ERROR") {
+        showError(ev.data.message || "Runtime error inside generated app.");
+      }
+    });
+
+    function getTheme() {
+      const preset = el.stylePreset.value;
+      if (preset === "electric") {
+        return { bg: "#050a14", card: "#0c172b", accent: "#38bdf8", accentText: "#04121f", text: "#f8fafc", muted: "#94a3b8" };
+      }
+      if (preset === "sunset") {
+        return { bg: "#0c0912", card: "#191326", accent: "#f59e0b", accentText: "#1b1202", text: "#f8fafc", muted: "#cbd5e1" };
+      }
+      return { bg: "#070c17", card: "#0f192d", accent: "#10b981", accentText: "#04140e", text: "#f8fafc", muted: "#94a3b8" };
+    }
+
+    function buildAppHtml() {
+      const cat = el.category.value;
+      const cur = state.currency;
+      const theme = getTheme();
+      const vibeText = esc(el.vibe.value.trim() || "Emerald & dark slate");
+      const descText = esc(el.prompt.value.trim() || "Interactive app crafted in AppForge Studio.");
+      const animCss = state.motion === "bouncy"
+        ? "@keyframes popIn { 0% { transform: scale(0.95) translateY(8px); opacity: 0; } 70% { transform: scale(1.02); } 100% { transform: scale(1) translateY(0); opacity: 1; } } .panel { animation: popIn 0.35s ease; }"
+        : "@keyframes fadeUp { from { transform: translateY(6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } } .panel { animation: fadeUp 0.35s ease; }";
+
+      const vipBadge = state.features.has("vip-badge")
+        ? `<span class="badge">VIP Active</span>`
+        : "";
+
+      const summaryNote = state.features.has("share-note")
+        ? `<div class="note" id="shareNote">Ready to share instant updates with customers.</div>`
+        : "";
+
+      const errorTrap = `<script>window.addEventListener("error",function(e){parent.postMessage({type:"CHILD_ERROR",message:e.message},"*");});<\/script>`;
+
+      let appBody = "";
+      let appScript = "";
+
+      if (cat === "game") {
+        appBody = `
+          <div class="panel">
+            <div class="top"><strong>Reflex Dodge Arena</strong>${vipBadge}</div>
+            <p class="sub">${descText}</p>
+            <div class="hud">
+              <span>Score: <b id="sc">0</b></span>
+              <span>Best: <b id="best">0</b></span>
+              <button id="restartBtn" type="button">Restart</button>
+            </div>
+            <canvas id="arena" width="420" height="270"></canvas>
+            <div class="controls">
+              <button id="leftBtn" type="button">Move Left</button>
+              <button id="rightBtn" type="button">Move Right</button>
+            </div>
+            ${summaryNote}
+          </div>`;
+
+        appScript = `<script>
+        (function(){
+          const c = document.getElementById("arena");
+          const ctx = c.getContext("2d");
+          const scEl = document.getElementById("sc");
+          const bestEl = document.getElementById("best");
+          const noteEl = document.getElementById("shareNote");
+          let raf = null, score = 0, best = Number(localStorage.getItem("af_reflex_best") || "0"), over = false;
+          let goL = false, goR = false, tick = 0;
+          const player = { x: 192, y: 234, w: 36, h: 18 };
+          let orbs = [];
+          bestEl.textContent = String(best);
+
+          function reset() {
+            if (raf) cancelAnimationFrame(raf);
+            score = 0; over = false; orbs = []; tick = 0;
+            player.x = c.width / 2 - player.w / 2;
+            scEl.textContent = "0";
+            if (noteEl) noteEl.textContent = "Dodge red hazards & grab gold orbs!";
+            raf = requestAnimationFrame(loop);
+          }
+
+          function spawn() {
+            const good = Math.random() < 0.5;
+            orbs.push({
+              x: 14 + Math.random() * (c.width - 34),
+              y: -16,
+              r: good ? 8 : 11,
+              vy: 2.1 + Math.min(4.2, score * 0.06),
+              good
+            });
+          }
+
+          function hit(px, py, pw, ph, ox, oy, r) {
+            const cx = Math.max(px, Math.min(ox, px + pw));
+            const cy = Math.max(py, Math.min(oy, py + ph));
+            const dx = ox - cx, dy = oy - cy;
+            return (dx * dx + dy * dy) < (r * r);
+          }
+
+          function update() {
+            if (over) return;
+            if (goL) player.x -= 5;
+            if (goR) player.x += 5;
+            player.x = Math.max(0, Math.min(c.width - player.w, player.x));
+
+            tick++;
+            if (tick % 25 === 0) spawn();
+
+            for (let i = orbs.length - 1; i >= 0; i--) {
+              const o = orbs[i];
+              o.y += o.vy;
+              if (hit(player.x, player.y, player.w, player.h, o.x, o.y, o.r)) {
+                if (o.good) {
+                  score += 10;
+                  scEl.textContent = String(score);
+                  if (score > best) { best = score; bestEl.textContent = String(best); localStorage.setItem("af_reflex_best", String(best)); }
+                  if (noteEl) noteEl.textContent = "Nice catch! Current score: " + score + " pts.";
+                  orbs.splice(i, 1);
+                  continue;
+                } else {
+                  over = true;
+                  if (noteEl) noteEl.textContent = "Round over at " + score + " pts. Tap Restart to play again!";
+                  break;
+                }
+              }
+              if (o.y > c.height + 24) orbs.splice(i, 1);
+            }
+          }
+
+          function draw() {
+            ctx.fillStyle = "#060b14";
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "${theme.accent}";
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+            for (const o of orbs) {
+              ctx.beginPath();
+              ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+              ctx.fillStyle = o.good ? "#fbbf24" : "#f87171";
+              ctx.fill();
+            }
+            if (over) {
+              ctx.fillStyle = "rgba(0,0,0,0.65)";
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.fillStyle = "#fff";
+              ctx.font = "bold 18px system-ui, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("Game Over • Score: " + score, c.width / 2, c.height / 2);
+            }
+          }
+
+          function loop() { update(); draw(); raf = requestAnimationFrame(loop); }
+
+          window.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") goL = true;
+            if (e.key === "ArrowRight") goR = true;
+            if (e.key === " " && over) reset();
+          });
+          window.addEventListener("keyup", (e) => {
+            if (e.key === "ArrowLeft") goL = false;
+            if (e.key === "ArrowRight") goR = false;
+          });
+
+          const lBtn = document.getElementById("leftBtn");
+          const rBtn = document.getElementById("rightBtn");
+          lBtn.onpointerdown = () => { goL = true; };
+          lBtn.onpointerup = lBtn.onpointerleave = () => { goL = false; };
+          rBtn.onpointerdown = () => { goR = true; };
+          rBtn.onpointerup = rBtn.onpointerleave = () => { goR = false; };
+          c.onpointerdown = (e) => {
+            if (over) { reset(); return; }
+            const rect = c.getBoundingClientRect();
+            if (e.clientX - rect.left < rect.width / 2) goL = true; else goR = true;
+          };
+          window.addEventListener("pointerup", () => { goL = false; goR = false; });
+          document.getElementById("restartBtn").onclick = reset;
+          reset();
+        })();
+        <\/script>`;
+      } else if (cat === "booking") {
+        appBody = `
+          <div class="panel">
+            <div class="top"><strong>Studio Booking</strong>${vipBadge}</div>
+            <p class="sub">${descText}</p>
+            <div class="row">
+              <input id="cname" placeholder="Client name" />
+              <select id="srv">
+                <option>Signature Styling (${cur}15,000)</option>
+                <option>Express Session (${cur}8,500)</option>
+                <option>Full Makeover (${cur}25,000)</option>
+              </select>
+              <select id="tm"><option>10:00 AM</option><option>1:30 PM</option><option>4:30 PM</option></select>
+              <button id="bkBtn" type="button">Confirm Booking</button>
+            </div>
+            <div class="out" id="bkOut">No booking confirmed yet.</div>
+            ${summaryNote}
+          </div>`;
+
+        appScript = `<script>
+          document.getElementById("bkBtn").onclick = () => {
+            const name = document.getElementById("cname").value.trim() || "Valued Client";
+            const srv = document.getElementById("srv").value;
+            const tm = document.getElementById("tm").value;
+            document.getElementById("bkOut").textContent = "Confirmed: " + name + " — " + srv + " at " + tm;
+            const n = document.getElementById("shareNote");
+            if (n) n.textContent = "Booking summary ready for " + name + " (" + tm + ").";
+          };
+        <\/script>`;
+      } else if (cat === "profit") {
+        appBody = `
+          <div class="panel">
+            <div class="top"><strong>Profit & Margin Calculator</strong>${vipBadge}</div>
+            <p class="sub">${descText}</p>
+            <div class="row">
+              <input id="uc" type="number" value="2000" placeholder="Unit cost" />
+              <input id="sp" type="number" value="4500" placeholder="Selling price" />
+              <input id="qty" type="number" value="20" placeholder="Units" />
+              <button id="calcBtn" type="button">Calculate Profit</button>
+            </div>
+            <div class="out" id="pOut">Net Profit: ${cur}50,000</div>
+            ${summaryNote}
+          </div>`;
+
+        appScript = `<script>
+          document.getElementById("calcBtn").onclick = () => {
+            const c = Number(document.getElementById("uc").value) || 0;
+            const p = Number(document.getElementById("sp").value) || 0;
+            const q = Number(document.getElementById("qty").value) || 0;
+            const net = (p - c) * q;
+            document.getElementById("pOut").textContent = "Net Profit: ${cur}" + net.toLocaleString();
+            const n = document.getElementById("shareNote");
+            if (n) n.textContent = q + " units at ${cur}" + p.toLocaleString() + " each = ${cur}" + net.toLocaleString() + " net profit.";
+          };
+        <\/script>`;
+      } else if (cat === "creator") {
+        appBody = `
+          <div class="panel">
+            <div class="top"><strong>Creator Spotlight Hub</strong>${vipBadge}</div>
+            <p class="sub">${descText}</p>
+            <div class="row">
+              <button id="hypeBtn" type="button">Send Fan Hype (+1)</button>
+              <button id="bookCollabBtn" type="button">Request Collab</button>
+            </div>
+            <div class="out" id="cOut">Fan Hype: 24 • Status: Open for Collabs</div>
+            ${summaryNote}
+          </div>`;
+
+        appScript = `<script>
+          let hype = 24;
+          document.getElementById("hypeBtn").onclick = () => {
+            hype++;
+            document.getElementById("cOut").textContent = "Fan Hype: " + hype + " • Status: Open for Collabs";
+          };
+          document.getElementById("bookCollabBtn").onclick = () => {
+            const n = document.getElementById("shareNote");
+            if (n) n.textContent = "Collab request note prepared with " + hype + " hype points!";
+          };
+        <\/script>`;
+      } else {
+        appBody = `
+          <div class="panel">
+            <div class="top"><strong>Lively Mini Storefront</strong>${vipBadge}</div>
+            <p class="sub">${descText}</p>
+            <div class="row">
+              <button id="addOne" type="button">Add Item (${cur}3,500)</button>
+              <button id="clearCart" type="button">Reset Cart</button>
+            </div>
+            <div class="out" id="cartOut">Items: 0 • Total: ${cur}0</div>
+            ${summaryNote}
+          </div>`;
+
+        appScript = `<script>
+          let items = 0, price = 3500;
+          function paint() {
+            document.getElementById("cartOut").textContent = "Items: " + items + " • Total: ${cur}" + (items * price).toLocaleString();
+            const n = document.getElementById("shareNote");
+            if (n) n.textContent = "Order ready: " + items + " item(s) totaling ${cur}" + (items * price).toLocaleString() + ".";
+          }
+          document.getElementById("addOne").onclick = () => { items++; paint(); };
+          document.getElementById("clearCart").onclick = () => { items = 0; paint(); };
+        <\/script>`;
+      }
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  body { margin: 0; padding: 14px; font-family: system-ui, sans-serif; background: ${theme.bg}; color: ${theme.text}; }
+  .panel { max-width: 500px; margin: 0 auto; background: ${theme.card}; border: 1px solid rgba(148,163,184,0.2); border-radius: 14px; padding: 16px; }
+  ${animCss}
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(245,158,11,0.18); color: #fbbf24; font-weight: 800; }
+  .sub { font-size: 13px; color: ${theme.muted}; margin: 8px 0 12px; }
+  .hud, .controls, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  canvas { width: 100%; max-height: 260px; border-radius: 10px; display: block; margin-top: 10px; touch-action: none; }
+  input, select { flex: 1 1 120px; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; background: #060b14; color: #f8fafc; }
+  button { padding: 9px 13px; border: 0; border-radius: 8px; background: ${theme.accent}; color: ${theme.accentText}; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+  .out { margin-top: 12px; font-weight: 800; color: ${theme.accent}; font-size: 14px; }
+  .note { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.04); font-size: 12px; color: ${theme.muted}; }
+</style>
+</head>
+<body>
+${errorTrap}
+${appBody}
+${appScript}
+</body>
+</html>`;
+    }
+
+    function renderStage(html) {
+      clearError();
+      el.codeEditor.value = html;
+      el.previewFrame.srcdoc = html;
+      el.activeCategoryBadge.textContent = CATEGORY_LABELS[el.category.value] || "App";
+    }
+
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function buildAndNarrate() {
+      if (state.building) return;
+      state.building = true;
+      el.buildBtn.disabled = true;
+      el.builderCard.classList.add("building");
+      el.stageCard.classList.add("building");
+
+      const catName = CATEGORY_LABELS[el.category.value] || "app";
+      const customIdea = el.prompt.value.trim() || `${catName} with ${el.vibe.value.trim()}`;
+
+      setProgress(20, "Step 1/3 • Designing Vibe");
+      const msg1 = `Starting your ${catName} with a ${el.stylePreset.options[el.stylePreset.selectedIndex].text} look and ${state.currency} currency.`;
+      logStep("Design", msg1);
+      speak(msg1);
+      await wait(1600);
+
+      setProgress(60, "Step 2/3 • Wiring Features");
+      const msg2 = `Adding interactive controls for: ${customIdea}`;
+      logStep("Features", msg2);
+      speak(msg2);
+      await wait(1600);
+
+      let finalHtml;
+      if (el.refineMode.checked && el.codeEditor.value.trim()) {
+        const refinedNote = esc(customIdea);
+        finalHtml = el.codeEditor.value.replace(
+          "</body>",
+          `<div style="position:fixed;bottom:8px;right:10px;background:rgba(16,185,129,0.16);color:#a7f3d0;padding:4px 8px;border-radius:6px;font-size:11px;">Refined: ${refinedNote}</div></body>`
+        );
+      } else {
+        finalHtml = buildAppHtml();
+      }
+
+      renderStage(finalHtml);
+      setProgress(100, "Step 3/3 • Live Ready");
+      const msg3 = `Your ${catName} is now live in the preview stage. Try it out or export the HTML.`;
+      logStep("Live", msg3);
+      speak(msg3);
+
+      state.building = false;
+      el.buildBtn.disabled = false;
+      el.builderCard.classList.remove("building");
+      el.stageCard.classList.remove("building");
+    }
+
+    el.sampleChips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll("#sampleChips .chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      const s = SAMPLES[chip.dataset.sample];
+      if (!s) return;
+      el.category.value = s.category;
+      el.vibe.value = s.vibe;
+      el.prompt.value = s.prompt;
+      speak(`Loaded ${chip.textContent}: ${s.prompt}`);
+      buildAndNarrate();
+    });
+
+    el.metaOptions.addEventListener("click", (e) => {
+      const btn = e.target.closest(".opt-btn");
+      if (!btn) return;
+      const group = btn.dataset.group;
+      document.querySelectorAll(`.opt-btn[data-group="${group}"]`).forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state[group] = btn.dataset.val;
+      renderStage(buildAppHtml());
+    });
+
+    el.featureChips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const feat = chip.dataset.feature;
+      if (state.features.has(feat)) {
+        state.features.delete(feat);
+        chip.classList.remove("active");
+      } else {
+        state.features.add(feat);
+        chip.classList.add("active");
+      }
+      renderStage(buildAppHtml());
+    });
+
+    el.voiceToggleBtn.addEventListener("click", () => {
+      state.voiceOn = !state.voiceOn;
+      el.voiceToggleBtn.textContent = state.voiceOn ? "AI Voice: ON" : "AI Voice: OFF";
+      if (!state.voiceOn && canSpeak) window.speechSynthesis.cancel();
+    });
+
+    el.stopVoiceBtn.addEventListener("click", () => {
+      if (canSpeak) window.speechSynthesis.cancel();
+      el.narratorStatus.textContent = "Voice Stopped";
+      logStep("Voice", "Stopped speaking.");
+    });
+
+    el.speakNowBtn.addEventListener("click", () => {
+      const text = el.prompt.value.trim() || `Building a ${CATEGORY_LABELS[el.category.value]} with ${el.vibe.value}.`;
+      speak(text);
+    });
+
+    el.buildBtn.addEventListener("click", buildAndNarrate);
+
+    el.replayBtn.addEventListener("click", () => {
+      el.previewFrame.srcdoc = el.codeEditor.value;
+      logStep("Stage", "Preview reset and replayed.");
+    });
+
+    el.freshBtn.addEventListener("click", () => {
+      el.refineMode.checked = false;
+      el.prompt.value = "";
+      setProgress(0, "Fresh Canvas");
+      logStep("Reset", "Started fresh app configuration.");
+      renderStage(buildAppHtml());
+    });
+
+    el.applyCodeBtn.addEventListener("click", () => {
+      renderStage(el.codeEditor.value);
+      logStep("Code", "Applied manual HTML changes to preview.");
+    });
+
+    el.exportBtn.addEventListener("click", () => {
+      const blob = new Blob([el.codeEditor.value], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `appforge-${el.category.value}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logStep("Export", `Downloaded appforge-${el.category.value}.html`);
+    });
+
+    renderStage(buildAppHtml());
+  </script>
+</body>
+</html>
