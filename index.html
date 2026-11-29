@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppForge Studio — Apps, Storefronts & Playable Games</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #16223b;
+      --border: #25344f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand { font-size: 20px; font-weight: 900; color: var(--emerald); }
+    .sub { font-size: 13px; color: var(--muted); }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #080d19;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--emerald); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .check-row input { width: auto; margin: 0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button.btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-go { background: var(--emerald); color: #04130d; }
+    .btn-alt { background: var(--cyan); color: #05121d; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .error-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 12px;
+    }
+    iframe.stage {
+      width: 100%;
+      height: 500px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0b1220;
+    }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+    textarea.code {
+      margin-top: 8px;
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">AppForge Studio</div>
+      <div class="sub">Build lively apps, storefronts & playable games — preview live & export HTML</div>
+    </div>
+    <button class="btn btn-ghost" id="freshBtn" type="button">Start Fresh App</button>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <label>Quick Sample Ideas (Tap to Fill)</label>
+      <div class="chips" id="sampleChips">
+        <button type="button" class="chip" data-sample="game">Arcade Dodge Game</button>
+        <button type="button" class="chip" data-sample="store">Naira Storefront</button>
+        <button type="button" class="chip" data-sample="booking">Beauty Studio Booking</button>
+        <button type="button" class="chip" data-sample="profit">Profit Calculator</button>
+      </div>
+
+      <label for="category">App / Website Category</label>
+      <select id="category">
+        <option value="game">Playable Arcade Game (Tap / Keys / Score)</option>
+        <option value="store">Mini Storefront & Order App</option>
+        <option value="booking">Service & Appointment Booking App</option>
+        <option value="profit">Business Profit & Margin Calculator</option>
+      </select>
+
+      <label for="stylePreset">Style Preset</label>
+      <select id="stylePreset">
+        <option value="lively">Lively & Modern</option>
+        <option value="neon">Dark Neon Arcade</option>
+        <option value="clean">Clean Daylight Studio</option>
+      </select>
+
+      <label for="vibe">Color / Visual Vibe</label>
+      <input id="vibe" type="text" value="Emerald, dark slate, crisp cards" />
+
+      <label for="prompt">Describe the App or Game</label>
+      <textarea id="prompt">Tap or press Space/Arrow keys to move and dodge falling hazards while collecting coins.</textarea>
+
+      <div class="check-row">
+        <input id="refineMode" type="checkbox" />
+        <label for="refineMode" style="margin:0; text-transform:none; font-weight:600; color:var(--text);">
+          Edit / refine the current preview instead of starting over
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-go" id="buildBtn" type="button">Generate & Play</button>
+        <button class="btn btn-alt" id="exportBtn" type="button">Download .html</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="preview-top">
+        <strong>Live Preview & Game Stage</strong>
+        <button class="btn btn-ghost" id="restartGameBtn" type="button">Reset / Re-run Preview</button>
+      </div>
+      <div class="error-banner" id="errorBanner"></div>
+      <iframe class="stage" id="previewFrame" sandbox="allow-scripts"></iframe>
+
+      <details>
+        <summary>View / Edit Generated HTML Code</summary>
+        <textarea class="code" id="codeEditor"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="applyCodeBtn" type="button">Apply Manual Code</button>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const el = {
+      sampleChips: document.getElementById("sampleChips"),
+      category: document.getElementById("category"),
+      stylePreset: document.getElementById("stylePreset"),
+      vibe: document.getElementById("vibe"),
+      prompt: document.getElementById("prompt"),
+      refineMode: document.getElementById("refineMode"),
+      buildBtn: document.getElementById("buildBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      freshBtn: document.getElementById("freshBtn"),
+      restartGameBtn: document.getElementById("restartGameBtn"),
+      errorBanner: document.getElementById("errorBanner"),
+      previewFrame: document.getElementById("previewFrame"),
+      codeEditor: document.getElementById("codeEditor"),
+      applyCodeBtn: document.getElementById("applyCodeBtn")
+    };
+
+    const SAMPLES = {
+      game: {
+        category: "game",
+        vibe: "Emerald, dark slate, crisp cards",
+        prompt: "Tap left/right or use Arrow keys to dodge falling blocks and grab gold coins with clean restart."
+      },
+      store: {
+        category: "store",
+        vibe: "Emerald, dark slate, crisp cards",
+        prompt: "Create a lively mini catalog with quantity buttons and instant order summary."
+      },
+      booking: {
+        category: "booking",
+        vibe: "Gold & deep navy studio",
+        prompt: "Book hair, makeup, or styling sessions with time slot selection and instant confirmation."
+      },
+      profit: {
+        category: "profit",
+        vibe: "Sky blue & dark slate",
+        prompt: "Calculate unit cost, selling price, net profit, and profit margin clearly."
+      }
+    };
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "APPFORGE_RUNTIME_ERROR") {
+        el.errorBanner.style.display = "block";
+        el.errorBanner.textContent = "Preview Error Caught: " + event.data.message;
+      }
+    });
+
+    function showError(msg) {
+      el.errorBanner.style.display = "block";
+      el.errorBanner.textContent = msg;
+    }
+
+    function clearError() {
+      el.errorBanner.style.display = "none";
+      el.errorBanner.textContent = "";
+    }
+
+    function escapeForHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function getPalette() {
+      const preset = el.stylePreset.value;
+      if (preset === "clean") {
+        return { bg: "#f8fafc", card: "#ffffff", text: "#0f172a", muted: "#475569", accent: "#059669" };
+      }
+      if (preset === "neon") {
+        return { bg: "#050711", card: "#0e1528", text: "#f8fafc", muted: "#94a3b8", accent: "#38bdf8" };
+      }
+      return { bg: "#070b14", card: "#111a2e", text: "#f8fafc", muted: "#94a3b8", accent: "#10b981" };
+    }
+
+    function buildGeneratedApp() {
+      const cat = el.category.value;
+      const desc = escapeForHtml(el.prompt.value.trim() || "Interactive app built with AppForge Studio.");
+      const vibe = escapeForHtml(el.vibe.value.trim() || "Modern dark theme");
+      const pal = getPalette();
+
+      const errorGuard = `
+<script>
+  window.addEventListener("error", function(e) {
+    parent.postMessage({ type: "APPFORGE_RUNTIME_ERROR", message: e.message || "Script error" }, "*");
+  });
+<\/script>`;
+
+      let body = "";
+      let logic = "";
+
+      if (cat === "game") {
+        body = `
+  <div class="shell">
+    <div class="hud">
+      <strong>Arcade Dodge</strong>
+      <span>Score: <b id="sc">0</b></span>
+      <span>Best: <b id="hi">0</b></span>
+      <button id="restartBtn" type="button">Restart</button>
+    </div>
+    <p class="desc">${desc}</p>
+    <canvas id="gameCanvas" width="420" height="300"></canvas>
+    <div class="touch-bar">
+      <button id="leftBtn" type="button">Left</button>
+      <button id="rightBtn" type="button">Right</button>
+    </div>
+  </div>`;
+
+        logic = `
+<script>
+(function() {
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const scEl = document.getElementById("sc");
+  const hiEl = document.getElementById("hi");
+  const restartBtn = document.getElementById("restartBtn");
+  const leftBtn = document.getElementById("leftBtn");
+  const rightBtn = document.getElementById("rightBtn");
+
+  let rafId = null;
+  let score = 0;
+  let best = Number(localStorage.getItem("appforge_best") || "0");
+  let gameOver = false;
+  let moveLeft = false;
+  let moveRight = false;
+
+  const player = { x: canvas.width / 2 - 18, y: canvas.height - 34, w: 36, h: 20, speed: 5 };
+  let items = [];
+  let spawnTimer = 0;
+
+  hiEl.textContent = String(best);
+
+  function resetGame() {
+    if (rafId) cancelAnimationFrame(rafId);
+    score = 0;
+    gameOver = false;
+    items = [];
+    spawnTimer = 0;
+    player.x = canvas.width / 2 - player.w / 2;
+    scEl.textContent = "0";
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function spawnItem() {
+    const isCoin = Math.random() < 0.45;
+    items.push({
+      x: 12 + Math.random() * (canvas.width - 36),
+      y: -20,
+      size: isCoin ? 14 : 22,
+      speed: 2.2 + Math.min(4.5, score * 0.08),
+      isCoin
+    });
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.size && a.x + a.w > b.x && a.y < b.y + b.size && a.y + a.h > b.y;
+  }
+
+  function update() {
+    if (gameOver) return;
+    if (moveLeft) player.x -= player.speed;
+    if (moveRight) player.x += player.speed;
+    player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+    spawnTimer += 1;
+    if (spawnTimer >= 26) {
+      spawnTimer = 0;
+      spawnItem();
+    }
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.y += it.speed;
+
+      if (rectsOverlap(player, it)) {
+        if (it.isCoin) {
+          score += 5;
+          scEl.textContent = String(score);
+          if (score > best) {
+            best = score;
+            hiEl.textContent = String(best);
+            localStorage.setItem("appforge_best", String(best));
+          }
+          items.splice(i, 1);
+          continue;
+        } else {
+          gameOver = true;
+          break;
+        }
+      }
+
+      if (it.y > canvas.height + 30) {
+        items.splice(i, 1);
+      }
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0b1324";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Player
+    ctx.fillStyle = "${pal.accent}";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    // Coins & Hazards
+    for (const it of items) {
+      ctx.fillStyle = it.isCoin ? "#f59e0b" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(it.x + it.size / 2, it.y + it.size / 2, it.size / 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (gameOver) {
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Game Over — Score: " + score, canvas.width / 2, canvas.height / 2 - 8);
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("Tap Restart or press Space to play again", canvas.width / 2, canvas.height / 2 + 18);
+    }
+  }
+
+  function loop() {
+    update();
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a") moveLeft = true;
+    if (e.key === "ArrowRight" || e.key === "d") moveRight = true;
+    if (e.key === " " && gameOver) resetGame();
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a") moveLeft = false;
+    if (e.key === "ArrowRight" || e.key === "d") moveRight = false;
+  });
+
+  leftBtn.addEventListener("pointerdown", () => { moveLeft = true; });
+  leftBtn.addEventListener("pointerup", () => { moveLeft = false; });
+  leftBtn.addEventListener("pointerleave", () => { moveLeft = false; });
+
+  rightBtn.addEventListener("pointerdown", () => { moveRight = true; });
+  rightBtn.addEventListener("pointerup", () => { moveRight = false; });
+  rightBtn.addEventListener("pointerleave", () => { moveRight = false; });
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (gameOver) { resetGame(); return; }
+    const rect = canvas.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    if (tapX < rect.width / 2) { moveLeft = true; moveRight = false; }
+    else { moveRight = true; moveLeft = false; }
+  });
+  window.addEventListener("pointerup", () => { moveLeft = false; moveRight = false; });
+
+  restartBtn.addEventListener("click", resetGame);
+  resetGame();
+})();
+<\/script>`;
+      } else if (cat === "profit") {
+        body = `
+  <div class="shell">
+    <h2>Profit & Margin Calculator</h2>
+    <p class="desc">${desc}</p>
+    <div class="row">
+      <input id="cost" type="number" placeholder="Cost per unit" value="1200" />
+      <input id="price" type="number" placeholder="Selling price" value="2500" />
+      <input id="units" type="number" placeholder="Units sold" value="25" />
+      <button id="calcBtn" type="button">Calculate</button>
+    </div>
+    <div class="result" id="out">Net Profit: 32,500</div>
+  </div>`;
+        logic = `
+<script>
+  document.getElementById("calcBtn").addEventListener("click", () => {
+    const c = Number(document.getElementById("cost").value) || 0;
+    const p = Number(document.getElementById("price").value) || 0;
+    const u = Number(document.getElementById("units").value) || 0;
+    const net = (p - c) * u;
+    document.getElementById("out").textContent = "Net Profit: " + net.toLocaleString();
+  });
+<\/script>`;
+      } else if (cat === "booking") {
+        body = `
+  <div class="shell">
+    <h2>Studio Booking</h2>
+    <p class="desc">${desc}</p>
+    <div class="row">
+      <input id="clientName" placeholder="Your name" />
+      <select id="slot"><option>10:00 AM</option><option>1:00 PM</option><option>4:00 PM</option></select>
+      <button id="bookBtn" type="button">Book Slot</button>
+    </div>
+    <div class="result" id="bookStatus">Ready for bookings.</div>
+  </div>`;
+        logic = `
+<script>
+  document.getElementById("bookBtn").addEventListener("click", () => {
+    const n = document.getElementById("clientName").value.trim() || "Guest";
+    const s = document.getElementById("slot").value;
+    document.getElementById("bookStatus").textContent = "Booked " + n + " at " + s;
+  });
+<\/script>`;
+      } else {
+        body = `
+  <div class="shell">
+    <h2>Mini Storefront</h2>
+    <p class="desc">${desc}</p>
+    <div class="row">
+      <button id="incBtn" type="button">Add Item (+1)</button>
+      <button id="clrBtn" type="button">Clear</button>
+    </div>
+    <div class="result" id="cartOut">Cart Items: 0</div>
+  </div>`;
+        logic = `
+<script>
+  let qty = 0;
+  const out = document.getElementById("cartOut");
+  document.getElementById("incBtn").addEventListener("click", () => {
+    qty += 1;
+    out.textContent = "Cart Items: " + qty;
+  });
+  document.getElementById("clrBtn").addEventListener("click", () => {
+    qty = 0;
+    out.textContent = "Cart Items: 0";
+  });
+<\/script>`;
+      }
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; background: ${pal.bg}; color: ${pal.text}; }
+  .shell { max-width: 480px; margin: 0 auto; background: ${pal.card}; padding: 16px; border-radius: 14px; border: 1px solid rgba(148,163,184,0.2); }
+  .desc { font-size: 13px; color: ${pal.muted}; margin: 8px 0 12px; }
+  .hud { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+  canvas { width: 100%; max-height: 290px; border-radius: 10px; display: block; margin-top: 10px; touch-action: none; }
+  .touch-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  input, select { padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; background: #090e1a; color: #f8fafc; flex: 1 1 120px; }
+  button { padding: 9px 14px; border: 0; border-radius: 8px; background: ${pal.accent}; color: #04130d; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+  .result { margin-top: 12px; font-weight: 800; color: ${pal.accent}; }
+</style>
+</head>
+<body>
+${errorGuard}
+${body}
+${logic}
+</body>
+</html>`;
+    }
+
+    function applyToStage(html) {
+      clearError();
+      try {
+        el.codeEditor.value = html;
+        el.previewFrame.srcdoc = html;
+      } catch (err) {
+        showError(err.message || "Failed to render preview.");
+      }
+    }
+
+    function runGenerate() {
+      if (el.refineMode.checked && el.codeEditor.value.trim()) {
+        const note = escapeForHtml(el.prompt.value.trim());
+        let current = el.codeEditor.value;
+        if (note && !current.includes(note)) {
+          current = current.replace("</body>", `<div style="position:fixed;bottom:8px;right:10px;font-size:11px;opacity:0.75;">Refined: ${note}</div></body>`);
+        }
+        applyToStage(current);
+      } else {
+        applyToStage(buildGeneratedApp());
+      }
+    }
+
+    el.sampleChips.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const preset = SAMPLES[chip.dataset.sample];
+      if (!preset) return;
+      el.category.value = preset.category;
+      el.vibe.value = preset.vibe;
+      el.prompt.value = preset.prompt;
+      runGenerate();
+    });
+
+    el.buildBtn.addEventListener("click", runGenerate);
+    el.restartGameBtn.addEventListener("click", () => {
+      el.previewFrame.srcdoc = el.codeEditor.value;
+    });
+
+    el.applyCodeBtn.addEventListener("click", () => {
+      applyToStage(el.codeEditor.value);
+    });
+
+    el.freshBtn.addEventListener("click", () => {
+      el.refineMode.checked = false;
+      el.prompt.value = "";
+      runGenerate();
+    });
+
+    el.exportBtn.addEventListener("click", () => {
+      const blob = new Blob([el.codeEditor.value], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${el.category.value}-app.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    runGenerate();
+  </script>
+</body>
+</html>
